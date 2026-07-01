@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="CSS/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100..900&family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap"
+    rel="stylesheet">
+  <title>蕃茄植栽巡邏車</title>
+</head>
+
+<body>
+  <section id='intro'>
+    <header>
+      <nav class="navbar navbar-expand-lg header-bg">
+        <div class="container-fluid">
+          <a class="navbar-brand" href="首頁.html">
+            <div class="circle-image">
+              <img src="pic/robotic.png" alt="Logo">
+            </div>
+          </a>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#navbarSupportedContent">
+            <span class="fas fa-bars" style="color: white;"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <li class="nav-item">
+                <a class="nav-link" href="首頁.html" style="font-size: 55px;">蕃茄農場巡邏車</a>
+              </li>
+            </ul>
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+              <li class="nav-item"><a class="nav-link" href="異狀標示.html">異狀標示</a></li>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">歷史紀錄</a>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="溫溼度數據.html">數據變化</a></li>
+                  <li><a class="dropdown-item" href="數據紀錄.html">數據紀錄</a></li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+    </header>
+  </section>
+
+  <section class="container my-3">
+    <div class="row">
+      <div class="col-md-8">
+        <h1>監控</h1>
+        <div class="card">
+          <div class="card-header">攝影機畫面</div>
+          <div class="card-body">
+            <iframe id="ngrokFrameMain" width="100%" height="500px"></iframe>
+            <!-- 按鈕：點擊後顯示大視窗 -->
+            <div class="btn-container">
+              <button type="button" class="btn btn-custom" data-bs-toggle="modal" data-bs-target="#cameraModal">
+                <i class="fas fa-expand"></i> 放大 <!-- 放大圖示 -->
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <h1>目前數據</h1>
+        <div class="card">
+          <div class="card-header">數據顯示</div>
+          <div class="card-body">
+            <ul class="list-group">
+              <li class="list-group-item" id="temperature">溫度: 正在載入...</li>
+              <li class="list-group-item" id="humidity">濕度: 正在載入...</li>
+            </ul>
+          </div>
+        </div>
+
+        <h1 class="mt-4">警報</h1>
+        <div id="alert-summary" style="display: none;">
+          <div id="total-alert-count" class="alert alert-info"></div>
+          <div class="alert alert-danger" role="alert" id="error-message" style="display: none;"></div>
+          <div id="today-alert-count" class="alert alert-warning mt-2" style="display: none;"></div>
+        </div>
+        <div id="obstacle-alert" style="display: none; margin: 20px;">
+          <div style="background-color: #f49b36; color: white; padding: 15px; border-radius: 10px; font-size: 18px;">
+            🚨 巡邏車警告：有障礙物！
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="data-analytics" class="container my-1">
+    <div class="card">
+      <div class="card-header">數據概覽</div>
+      <div class="card-body">
+        <canvas id="THChart" width="400" height="200"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal fade" id="cameraModal" tabindex="-1" aria-labelledby="cameraModalLabel" aria-hidden="true">
+    <div class="modal-dialog custom-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="cameraModalLabel">攝影機畫面</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body d-flex justify-content-center">
+          <!-- 在大視窗中顯示相同的攝影機畫面 -->
+          <iframe id="ngrokFrameModal" width="100%" height="500px"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="bootstrap/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    let socket; // 使用 'let' 以便後續重新賦值
+    let reconnectInterval = 1000; // 重連間隔時間（1秒）
+    let pingInterval; // 用來保存 ping 訊息的定時器
+
+    // 初始化 WebSocket 連接
+    function createWebSocket() {
+      socket = new WebSocket('wss://tomale5vpojesc.com'); // 建立 WebSocket 連線
+
+      socket.onopen = function () {
+        console.log('WebSocket 連接成功');
+        fetchAlertCount(); // 當 WebSocket 開啟時，查詢警報數量
+        fetchTodayAlertCount(); // 查詢今日異常數量
+
+        // 每 10 秒發送一次 Ping 訊息
+        pingInterval = setInterval(() => {
+          if (socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({ type: 'ping' }));
+            console.log('發送 Ping 訊息');
+          }
+        }, 10000);
+      };
+
+      socket.onmessage = function (event) {
+        const data = JSON.parse(event.data);
+
+        // 處理伺服器回應的 Pong 訊息
+        if (data.type === 'pong') {
+          console.log('收到伺服器回應的 Pong 訊息');
+        }
+
+        // 處理錯誤訊息
+        if (data.error) {
+          showError('錯誤：' + data.error);
+          return;
+        }
+
+        // 處理溫濕度數據
+        if (Array.isArray(data) && data.length > 0) {
+          const latest = data[0];
+          document.getElementById('temperature').textContent = `溫度: ${latest.temperature}°C`;
+          document.getElementById('humidity').textContent = `濕度: ${latest.humidity}%`;
+
+          const timestamps = data.map(item => new Date(item.time).toLocaleTimeString());
+          const temperatureData = data.map(item => item.temperature);
+          const humidityData = data.map(item => item.humidity);
+
+          updateChart(timestamps.reverse(), temperatureData.reverse(), humidityData.reverse());
+
+          // 判斷是否觸發警報條件
+          if (latest.temperature > 35 || latest.humidity < 30) {
+            showError(`警報：溫度或濕度異常！（目前：${latest.temperature}°C / ${latest.humidity}%）`);
+            fetchAlertCount(); // 當發生警報時，更新警報數量
+          } else {
+            hideError();
+          }
+        }
+
+        // 處理來自伺服器的 'obstacle_alert' 訊息
+        if (data.type === 'alert') {
+          const alertDiv = document.getElementById('obstacle-alert');
+          alertDiv.style.display = 'block'; // 顯示警告
+
+          // 5秒後自動隱藏警告
+          setTimeout(() => {
+            alertDiv.style.display = 'none';
+          }, 5000); // 5秒後隱藏警告
+        }
+      };
+
+      socket.onclose = function (event) {
+        console.log('WebSocket 連接關閉，將在 1 秒後重連');
+
+        // 清理 ping 訊息定時器
+        clearInterval(pingInterval);
+
+        // 等待 1 秒後重連
+        setTimeout(function () {
+          createWebSocket(); // 重建 WebSocket 連線
+        }, reconnectInterval);
+      };
+
+      socket.onerror = function (err) {
+        console.error('WebSocket 發生錯誤:', err);
+      };
+    }
+
+    // 發送請求來查詢警報數量
+    function fetchAlertCount() {
+      fetch('/api/alerts/count')
+        .then(response => response.json())
+        .then(data => {
+          const alertCount = data.count;
+          const alertSummary = document.getElementById('alert-summary');
+          alertSummary.style.display = alertCount > 0 ? 'block' : 'none';
+
+          const totalAlertBox = document.getElementById('total-alert-count');
+          totalAlertBox.textContent = alertCount > 0
+            ? `警報總數: ${alertCount} 個`
+            : '目前無警報';
+        })
+        .catch(err => console.error('無法獲取警報數量', err));
+    }
+
+    // 查詢今日異常數量
+    function fetchTodayAlertCount() {
+      fetch('/api/alerts/today-count')
+        .then(response => response.json())
+        .then(data => {
+          const count = data.count;
+          const todayAlertBox = document.getElementById('today-alert-count');
+          todayAlertBox.textContent = count > 0
+            ? `今日溫溼度異常次數：${count} 筆`
+            : '今日無溫溼度異常';
+          todayAlertBox.style.display = 'block'; // 無論有沒有都顯示
+        })
+        .catch(err => {
+          console.error('無法取得今日異常數量', err);
+        });
+    }
+
+    // 顯示錯誤訊息
+    function showError(message) {
+      const errorBox = document.getElementById('error-message');
+      errorBox.textContent = message;
+      errorBox.style.display = 'block';
+    }
+
+    // 隱藏錯誤訊息
+    function hideError() {
+      const errorBox = document.getElementById('error-message');
+      errorBox.style.display = 'none';
+    }
+
+    // 更新圖表
+    function updateChart(labels, tempData, humData) {
+      const ctx = document.getElementById('THChart').getContext('2d');
+      if (!window.myChart) {
+        window.myChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: '溫度 (°C)',
+                data: tempData,
+                borderColor: 'rgba(255, 99, 132, 1)',
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                borderWidth: 2,
+                fill: true,
+              },
+              {
+                label: '濕度 (%)',
+                data: humData,
+                borderColor: 'rgba(54, 162, 235, 1)',
+                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                borderWidth: 2,
+                fill: true,
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: {
+                beginAtZero: true,
+                title: {
+                  display: true,
+                  text: '數值'
+                }
+              }
+            }
+          }
+        });
+      } else {
+        window.myChart.data.labels = labels;
+        window.myChart.data.datasets[0].data = tempData;
+        window.myChart.data.datasets[1].data = humData;
+        window.myChart.update();
+      }
+    }
+
+    // 初始化 WebSocket 連接
+    createWebSocket();
+
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // 主頁的 iframe
+      const mainIframe = document.getElementById('ngrokFrameMain');
+
+      // 一進頁面就設定主頁畫面
+      fetch('/get-ngrok-url')
+        .then(response => response.json())
+        .then(data => {
+          const baseUrl = data.ngrok_url.replace(/\/+$/, '');
+          mainIframe.src = baseUrl + '/javascript_simple.html';
+        })
+        .catch(err => {
+          console.error('載入主畫面 ngrok URL 失敗:', err);
+        });
+
+      // modal 畫面 iframe
+      const modal = document.getElementById('cameraModal');
+      const modalIframe = document.getElementById('ngrokFrameModal');
+
+      if (modal) {
+        modal.addEventListener('shown.bs.modal', function () {
+          fetch('/get-ngrok-url')
+            .then(response => response.json())
+            .then(data => {
+              const baseUrl = data.ngrok_url.replace(/\/+$/, '');
+              modalIframe.src = baseUrl + '/javascript_simple.html';
+            })
+            .catch(err => {
+              console.error('載入 modal 畫面 ngrok URL 失敗:', err);
+            });
+        });
+
+        modal.addEventListener('hidden.bs.modal', function () {
+          modalIframe.src = '';
+        });
+      }
+    });
+  </script>
+
+</body>
+
+</html>

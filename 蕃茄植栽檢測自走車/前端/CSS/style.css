@@ -1,0 +1,429 @@
+/* 字體樣式 */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Noto Sans TC', sans-serif;
+}
+
+p, a, input, label, textarea, span, ul, li {
+    font-family: 'Open Sans', sans-serif;
+    font-size: 20px;
+}
+
+/* 調整模態框的寬度 */
+.modal-dialog.custom-modal {
+    max-width: 95%; /* 使模態框寬度接近頁面邊緣 */
+    margin: 0 auto; /* 讓模態框居中 */
+}
+  
+/* 調整模態框內容的高度 */
+.modal-body iframe {
+    height: 80vh; /* 使用視窗高度的80%來顯示攝影機畫面 */
+}
+
+/* 設置載入動畫佔滿全屏 */
+#loadingSpinner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999; /* 確保載入動畫在最上層 */
+}
+.spinner {
+    font-size: 10rem;
+    color: rgb(139, 221, 91);
+    animation: rotate 1.5s linear infinite;
+}
+ /* 旋轉動畫效果 */
+@keyframes rotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 主要內容 */
+body {
+    background-color: #fffaebbd !important;
+    color: var(--text-color);
+    padding: 0;
+}
+
+/* Header背景 */
+.header-bg {
+    background-color: var(--navbar-bg);
+}
+
+.circle-image {
+    width: 90px;              /* 圖片寬度 */
+    height: 90px;             /* 圖片高度 */
+    border-radius: 50%;        /* 圓形效果 */
+    background-color: #f0f0f0; /* 背景色 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;          /* 確保內容不會超出圓形範圍 */
+    margin-left: 50px;
+}
+
+.circle-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;  /* 確保圖片自適應圓形區域 */
+}
+
+/* 項目間隔 */
+header li {
+    margin: 0 50px;
+}
+
+/* 主要導航欄樣式 */
+header nav .nav-link {
+    font-family: 'Noto Sans', sans-serif;
+    font-size: 30px;
+    font-weight: 500;
+    color: var(--white-color);
+    transition: color 0.3s ease;
+}
+
+header nav .nav-link:hover {
+    color: var(--primary-color);
+}
+
+.nav-item.dropdown:hover .dropdown-menu {
+    display: block;
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+}
+
+.nav-item.dropdown .dropdown-menu {
+    display: none;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    background-color: #212121;
+    color: white;
+}
+
+.navbar-nav.ms-auto {
+    margin-right: 150px;  /* 調整數值，讓右側部分離邊框更多 */
+}
+
+/* 當懸停在選單項目上時，改變背景顏色和文字顏色 */
+.nav-item.dropdown .dropdown-menu .dropdown-item {
+    color: white;
+}
+
+/* 當懸停在選單項目上時，改變顏色 */
+.nav-item.dropdown .dropdown-menu .dropdown-item:hover {
+    color: #FFD700; /* 懸停時文字顏色 */
+    background-color: #212121;
+}
+
+/* 移除倒三角 */
+.nav-item.dropdown .dropdown-toggle::after {
+    display: none; /* 隱藏倒三角 */
+}
+
+/* Navbar Toggler 圖標樣式 */
+.navbar-toggler .fas {
+    font-size: 40px; /* 調整圖標大小 */
+    color: white;
+}
+
+/* 卡片樣式 */
+.card {
+    border: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    margin-bottom: 50px;
+    background-color: var(--white-color);
+}
+
+.card-header {
+    background-color: #5c898b;
+    color: var(--white-color);
+    font-weight: bold;
+    text-align: center;
+    font-size: 30px;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+.card-footer {
+    background-color: #f9f9f9;
+    text-align: center;
+    padding: 10px;
+}
+
+/* 預警訊息 */
+.alert-danger {
+    background-color: var(--alert-background);
+    color: var(--alert-text-color);
+    font-weight: bold;
+}
+
+/* 錯誤訊息提示 */
+#error-message {
+    background-color: #f8d7da;
+    color: #721c24;
+    padding: 10px;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+/* 主要內容的卡片內部排版 */
+.row {
+    margin-left: -15px;
+    margin-right: -15px;
+}
+
+.col-md-8, .col-md-4 {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+/* 用 Bootstrap 的間距控制類別來增加間距 */
+.container {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+.row.g-3 {
+    gap: 20px;
+}
+
+.col-md-8, .col-md-4 {
+    margin-bottom: 20px;
+}
+
+/* 圖表樣式 */
+#temperatureChart {
+    max-width: 100%;
+    margin-top: 20px;
+    background-color: var(--white-color);
+    border-radius: 8px;
+    padding: 10px;
+}
+#humidityChart {
+    max-width: 100%;
+    margin-top: 20px;
+    background-color: var(--white-color);
+    border-radius: 8px;
+    padding: 10px;
+}
+#THChart {
+    max-width: 100%;
+    margin-top: 20px;
+    background-color: var(--white-color);
+    border-radius: 8px;
+    padding: 10px;
+}
+
+/* 表格樣式 */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background-color: var(--white-color);
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);  /* 陰影 */
+}
+
+table th, table td {
+    padding: 15px;
+    text-align: center;
+    border: 1px solid #ddd;
+}
+
+/* 標題欄樣式 */
+table th {
+    background-color: var(--primary-color);  /* 設置標題欄顏色 */
+    color: var(--white-color);  /* 文字顏色 */
+    font-family: 'Noto Sans', sans-serif;  /* 使用指定字體 */
+    font-weight: bold;
+}
+
+/* 內容行樣式 */
+table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+table tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+table tr:hover {
+    background-color: #e9ecef;  /* 鼠標懸停時的背景色 */
+}
+
+/* 表格的底部 */
+table tfoot {
+    background-color: var(--background-color);
+    font-weight: bold;
+}
+
+#dataTable {
+    width: 100%;
+    margin: 0 auto; 
+    margin-top: 20px;
+    border-collapse: collapse;
+    background-color: var(--white-color);
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+#dataTable th, #dataTable td {
+    padding: 15px;
+    text-align: center;
+    border: 1px solid #ddd;
+}
+
+#dataTable th {
+    background-color: #5c898b;
+    color: var(--white-color);
+    font-family: 'Noto Sans', sans-serif;
+    font-weight: bold;
+}
+
+#dataTable tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+#dataTable tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+#dataTable tr:hover {
+    background-color: #b1e2c9;
+}
+
+#dataTable tfoot {
+    background-color: rgb(138, 180, 223);
+    font-weight: bold;
+}
+
+#dataTable2 {
+    width: 100%;
+    margin: 0 auto; 
+    margin-top: 20px;
+    border-collapse: collapse;
+    background-color: var(--white-color);
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+#dataTable2 th, #dataTable2 td {
+    padding: 15px;
+    text-align: center;
+    border: 1px solid #ddd;
+}
+
+#dataTable2 th {
+    background-color: #ce3434;
+    color: var(--white-color);
+    font-family: 'Noto Sans', sans-serif;
+    font-weight: bold;
+}
+
+#dataTable2 tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+#dataTable2 tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+#dataTable2 tr:hover {
+    background-color: #b1e2c9;
+}
+
+#dataTable2 tfoot {
+    background-color: rgb(138, 180, 223);
+    font-weight: bold;
+}
+
+/* 按鈕樣式 */
+.btn {
+    background: #ecde8a;
+    color: var(--white-color);
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-size: 16px;
+    font-weight: bold;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+.btn:hover {
+    background: #acfdac;
+    transform: scale(1.05);
+}
+
+/* 數據紀錄按鈕樣式 */
+.btn-info {
+    background-color: #28a745;  /* 背景顏色 */
+    color: white;  /* 文字顏色 */
+    border: none;  /* 去除邊框 */
+    border-radius: 25px;  /* 圓角效果 */
+    padding: 10px 20px;  /* 上下 10px、左右 20px 的內邊距 */
+    font-size: 16px;  /* 文字大小 */
+    cursor: pointer;  /* 鼠標樣式改為指針 */
+    font-weight: bold;
+    transition: background-color 0.3s ease, transform 0.2s ease; /* 變色過渡效果 */
+}
+
+.btn-info:hover {
+    background-color: #70e000;  /* 滑鼠懸停時背景顏色 */
+    transform: scale(1.05);      /* 滑鼠懸停時輕微放大 */
+}
+
+.btn-info:focus {
+    outline: none;               /* 點擊時去掉按鈕的外圍框線 */
+}
+
+.btn-info:active {
+    background-color: #117a8b;   /* 按下按鈕時背景顏色 */
+    transform: scale(0.98);       /* 按下時縮小 */
+}
+
+/* 按鈕圖標大小 */
+.btn-info i {
+    font-size: 15px; /* 圖標大小 */
+    transition: transform 0.3s ease; /* 動畫效果 */
+}
+
+.btn-info:hover i {
+    transform: scale(1.2); /* 滑鼠懸停時圖標放大 */
+}
+
+/* 按鈕靠右 */
+.btn-container {
+    display: flex;
+    justify-content: flex-end;
+}
+.btn-custom {
+    background-color: #1f344b !important; /* 藍色背景 */
+    color: white !important; /* 文字顏色為白色 */
+    border: none; /* 去除邊框 */
+    border-radius: 50px; /* 圓角按鈕 */
+    padding: 10px 20px; /* 上下內邊距10px，左右內邊距20px */
+    font-size: 16px; /* 設置文字大小 */
+    transition: all 0.3s ease; /* 加入過渡效果 */
+}
+
+
+/* 設定顏色變數 */
+:root {
+    --primary-color: #FFD700; /* 黃金色 */
+    --secondary-color: #f05f5c; /* 紅色 */
+    --background-color: #f4f7fa; /* 淺灰色背景 */
+    --text-color: #333; /* 深灰文字 */
+    --alert-background: #f05f5c; /* 錯誤背景 */
+    --alert-text-color: white; /* 錯誤文字顏色 */
+    --navbar-bg: #212121; /* 頁首導航欄背景 */
+    --white-color: #ffffff; /* 白色 */
+}
