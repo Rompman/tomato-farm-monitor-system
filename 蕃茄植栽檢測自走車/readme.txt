@@ -31,6 +31,5 @@ Raspberry Pi（感測資料來源）-> Node.js Server（API / WebSocket）-> MyS
 　　MySQL
 
 /*備註
-　　本專案為學校專題作品，實體 Raspberry Pi 裝置已歸還，只保留系統程式與設計文件。
-　　原先使用之 GCP VM 與 相對應的網域已到期，目前不再提供線上部署環境。
+　　本專案為學校專題作品，實體 Raspberry Pi 裝置已歸還，後續因設備與雲端資源回收，目前保留完整程式架構與系統設計文件作為展示用途。
 */
